@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختاروا ألوان الخط الجديد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3EA;
+    --cream-deep:#F3E7D8;
+    --ink:#2E2622;
+    --ink-soft:#6B5D54;
+    --terracotta:#C1613F;
+    --terracotta-deep:#A34E31;
+    --blush:#E8C4B4;
+    --line:#E3D3C2;
+    --white:#FFFDFB;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(193,97,63,0.05) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(193,97,63,0.06) 0%, transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    z-index:1;
+    padding:28px 22px 22px;
+  }
+
+  /* progress dots */
+  .progress{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    margin-bottom:26px;
+  }
+  .dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--line);
+    transition:all .35s ease;
+  }
+  .dot.active{
+    background:var(--terracotta);
+    width:20px;
+    border-radius:5px;
+  }
+  .dot.done{
+    background:var(--blush);
+  }
+
+  .stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .page{
+    display:none;
+    flex:1;
+    flex-direction:column;
+    animation:fadeIn .45s ease;
+  }
+  .page.active{ display:flex; }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---- Intro page ---- */
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:.5px;
+    color:var(--terracotta-deep);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  h1.title{
+    font-family:'Aref Ruqaa', serif;
+    font-size:34px;
+    line-height:1.35;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    line-height:1.9;
+    margin-bottom:32px;
+  }
+  .name-field{
+    width:100%;
+    padding:16px 18px;
+    border-radius:14px;
+    border:1.5px solid var(--line);
+    background:var(--white);
+    font-family:'Tajawal',sans-serif;
+    font-size:16px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s;
+  }
+  .name-field:focus{ border-color:var(--terracotta); }
+  .name-field::placeholder{ color:#B9A99A; }
+  .field-label{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+    font-weight:500;
+  }
+  .intro-art{
+    margin-top:auto;
+    padding-top:40px;
+    display:flex;
+    justify-content:center;
+    gap:10px;
+  }
+  .mini-swatch{
+    width:34px; height:34px;
+    border-radius:50%;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 3px 6px rgba(0,0,0,.08);
+  }
+
+  /* ---- Color page ---- */
+  .counter-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+  }
+  .counter-num{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-weight:500;
+  }
+  .selected-count{
+    font-size:13px;
+    font-weight:700;
+    color:var(--terracotta-deep);
+    background:var(--blush);
+    padding:5px 13px;
+    border-radius:20px;
+  }
+
+  .swatch-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:26px;
+  }
+  .swatch{
+    width:220px; height:220px;
+    border-radius:50%;
+    position:relative;
+    box-shadow:
+      0 14px 30px -10px rgba(46,38,34,.25);
+  }
+  .swatch.duo{
+    display:flex; align-items:center; justify-content:center;
+  }
+  .swatch .inner-circle{
+    width:46%; height:46%;
+    border-radius:50%;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+    position:relative;
+    z-index:1;
+  }
+
+  .color-names{
+    text-align:center;
+  }
+  .color-name-ar{
+    font-family:'Aref Ruqaa', serif;
+    font-size:28px;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .color-name-en{
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:500;
+  }
+  .color-hex{
+    display:inline-block;
+    margin-top:10px;
+    font-family:'Courier New', monospace;
+    font-size:13px;
+    letter-spacing:.5px;
+    color:var(--ink);
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:5px 14px;
+    border-radius:20px;
+    font-weight:700;
+  }
+
+  .select-btn{
+    margin-top:6px;
+    padding:13px 34px;
+    border-radius:30px;
+    border:1.5px solid var(--terracotta);
+    background:transparent;
+    color:var(--terracotta-deep);
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .2s ease;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .select-btn .check{
+    width:18px; height:18px;
+    border-radius:50%;
+    border:1.5px solid var(--terracotta);
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s ease;
+  }
+  .select-btn .check svg{
+    width:11px; height:11px;
+    opacity:0;
+    transition:opacity .15s;
+  }
+  .select-btn.picked{
+    background:var(--terracotta);
+    color:var(--white);
+  }
+  .select-btn.picked .check{
+    background:var(--white);
+    border-color:var(--white);
+  }
+  .select-btn.picked .check svg{ opacity:1; }
+
+  /* nav arrows */
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:28px;
+    gap:12px;
+  }
+  .nav-btn{
+    flex:1;
+    padding:15px;
+    border-radius:14px;
+    border:none;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .nav-btn.primary{
+    background:var(--ink);
+    color:var(--white);
+  }
+  .nav-btn.primary:hover{ background:var(--terracotta-deep); }
+  .nav-btn.ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1.5px solid var(--line);
+  }
+  .nav-btn:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+  }
+  .nav-btn.wide{ flex:2; }
+
+  .hint{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:14px;
+  }
+
+  /* ---- Summary page ---- */
+  .summary-title{
+    font-family:'Aref Ruqaa', serif;
+    font-size:30px;
+    text-align:center;
+    margin-bottom:8px;
+  }
+  .summary-sub{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    margin-bottom:28px;
+    line-height:1.8;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:34px;
+  }
+  .chip{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:9px 16px 9px 10px;
+    border-radius:24px;
+    font-size:14px;
+    font-weight:600;
+    box-shadow:0 3px 10px rgba(0,0,0,.05);
+  }
+  .chip-dot{
+    width:20px; height:20px;
+    border-radius:50%;
+    flex-shrink:0;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.2);
+  }
+  .whatsapp-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    background:#25D366;
+    color:white;
+    text-decoration:none;
+    padding:17px;
+    border-radius:16px;
+    font-weight:700;
+    font-size:16.5px;
+    font-family:'Tajawal',sans-serif;
+    box-shadow:0 10px 24px -8px rgba(37,211,102,.55);
+    transition:transform .15s ease;
+  }
+  .whatsapp-btn:active{ transform:scale(.97); }
+  .whatsapp-btn svg{ width:22px; height:22px; }
+
+  .edit-link{
+    text-align:center;
+    margin-top:18px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .warn{
+    text-align:center;
+    font-size:13px;
+    color:var(--terracotta-deep);
+    background:var(--blush);
+    padding:10px 14px;
+    border-radius:12px;
+    margin-bottom:18px;
+    display:none;
+  }
+  .warn.show{ display:block; }
+
+  @media (max-width:380px){
+    .swatch{ width:180px; height:180px; }
+    h1.title{ font-size:28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="progress" id="progress"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "201550069683"; // 20 + رقم بدون الصفر
+
+const colors = [
+  { id:1, ar:"روز داست", en:"Dusty Rose", type:"solid", hex:"#C79191" },
+  { id:2, ar:"أخضر سيج", en:"Sage Green", type:"solid", hex:"#A6AE8C" },
+  { id:3, ar:"تراكوتا", en:"Terracotta", type:"solid", hex:"#C1613F" },
+  { id:4, ar:"خردل دافئ", en:"Warm Mustard", type:"solid", hex:"#D9A441" },
+  { id:5, ar:"بيج كريمي", en:"Butter Cream", type:"solid", hex:"#EEDFB9" },
+  { id:6, ar:"أزرق غبش", en:"Dusty Blue", type:"solid", hex:"#8FA7B4" },
+  { id:7, ar:"أصفر كناري", en:"Canary Yellow", type:"solid", hex:"#F3CE3E" },
+  { id:8, ar:"أخضر كيوي", en:"Kiwi Lime", type:"solid", hex:"#A9C42D" },
+  { id:9, ar:"كورال ناري", en:"Hot Coral", type:"solid", hex:"#EF5079" },
+  { id:10, ar:"لافندر", en:"Lavender", type:"solid", hex:"#B8A9C9" },
+  { id:11, ar:"خوخي فاتح", en:"Peach Blush", type:"solid", hex:"#F3B8A4" },
+  { id:12, ar:"تركواز", en:"Turquoise Teal", type:"solid", hex:"#3E9C93" },
+  { id:13, ar:"عنابي غامق", en:"Plum Wine", type:"solid", hex:"#6B2C43" },
+  { id:14, ar:"تراكوتا × أصفر", en:"Terracotta / Canary", type:"duo", outer:"#C1613F", inner:"#F3CE3E" },
+  { id:15, ar:"أزرق × كورال", en:"Dusty Blue / Coral", type:"duo", outer:"#8FA7B4", inner:"#EF5079" },
+];
+
+const MIN_PICK = 5;
+const MAX_PICK = 5;
+let picked = [];
+let userName = "";
+let currentPage = 0; // 0 = intro, 1..10 = colors, 11 = summary
+const totalPages = colors.length + 2;
+
+const stage = document.getElementById('stage');
+const progressEl = document.getElementById('progress');
+
+function buildProgress(){
+  progressEl.innerHTML = "";
+  for(let i=0;i<totalPages;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if(i === currentPage) d.className += ' active';
+    else if(i < currentPage) d.className += ' done';
+    progressEl.appendChild(d);
+  }
+}
+
+function renderIntro(){
+  return `
+  <div class="page active">
+    <div class="eyebrow">استفتاء الألوان — خط العرايس</div>
+    <h1 class="title">ساعدينا نختار<br>ألوان مجموعتنا الجديدة</h1>
+    <p class="subtitle">هنعرض عليكِ 15 لون مختلف، صفحة لكل لون. اختاري 5 ألوان بالظبط الأقرب لذوقك، وفي الآخر هيوصلنا اختيارك مباشرة على واتساب.</p>
+    <div>
+      <div class="field-label">اسمك</div>
+      <input type="text" class="name-field" id="nameInput" placeholder="اكتبي اسمك هنا" value="${userName}">
+      <div class="warn" id="nameWarn" style="margin-top:12px; margin-bottom:0;">من فضلك اكتبي اسمك الأول عشان تقدري تبدئي</div>
+    </div>
+    <div class="intro-art">
+      ${colors.slice(0,8).map(c => `<div class="mini-swatch" style="background:${c.hex}"></div>`).join('')}
+    </div>
+    <div class="nav-row" style="margin-top:24px;">
+      <button class="nav-btn primary wide" onclick="goStart()">ابدئي الاختيار</button>
+    </div>
+  </div>`;
+}
+
+function renderColorPage(color, index){
+  const isPicked = picked.includes(color.id);
+  const swatchHtml = color.type === 'solid'
+    ? `<div class="swatch" style="background:${color.hex}"></div>`
+    : `<div class="swatch duo" style="background:${color.outer}">
+         <div class="inner-circle" style="background:${color.inner}"></div>
+       </div>`;
+
+  const disableSelect = (!isPicked && picked.length >= MAX_PICK);
+
+  return `
+  <div class="page active">
+    <div class="counter-row">
+      <span class="counter-num">لون ${index + 1} من ${colors.length}</span>
+      <span class="selected-count">${picked.length} / ${MAX_PICK} مختارة</span>
+    </div>
+    <div class="swatch-wrap">
+      ${swatchHtml}
+      <div class="color-names">
+        <div class="color-name-ar">${color.ar}</div>
+        <div class="color-name-en">${color.en}</div>
+        <div class="color-hex">${color.type === 'solid' ? color.hex.toUpperCase() : `خارجي ${color.outer.toUpperCase()}  •  داخلي ${color.inner.toUpperCase()}`}</div>
+      </div>
+      <button class="select-btn ${isPicked ? 'picked' : ''}" ${disableSelect ? 'disabled' : ''} onclick="togglePick(${color.id})">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="${isPicked ? '#C1613F' : 'white'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        ${isPicked ? 'مُختار' : 'اختاري اللون ده'}
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn ghost" onclick="prevPage()">السابق</button>
+      <button class="nav-btn primary wide" onclick="nextPage()">${index === colors.length - 1 ? 'عرض الاختيارات' : 'التالي'}</button>
+    </div>
+  </div>`;
+}
+
+function renderSummary(){
+  const chosen = colors.filter(c => picked.includes(c.id));
+  const enoughPicked = chosen.length === MIN_PICK;
+
+  const colorLine = c => c.type === 'solid'
+    ? `${c.ar} (${c.en}) — ${c.hex.toUpperCase()}`
+    : `${c.ar} (${c.en}) — خارجي ${c.outer.toUpperCase()} / داخلي ${c.inner.toUpperCase()}`;
+
+  const message = `مرحباً، معايا اقتراح ألوان لخط العرايس ✨\n\nالاسم: ${userName || '—'}\n\nالألوان المختارة (${chosen.length}):\n${chosen.map((c,i) => `${i+1}. ${colorLine(c)}`).join('\n')}`;
+  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+  return `
+  <div class="page active">
+    <h2 class="summary-title">اختياراتك يا ${userName || 'صاحبة الذوق'} 🎨</h2>
+    <p class="summary-sub">${enoughPicked ? 'دي الألوان اللي وقعتي في غرامها. اضغطي إرسال وهيوصلنا رأيك واسمك فورًا على واتساب.' : `لازم تختاري ${MIN_PICK} ألوان بالظبط قبل الإرسال (اخترتِ ${chosen.length} حاليًا).`}</p>
+
+    ${!enoughPicked ? `<div class="warn show">${chosen.length < MIN_PICK ? `ارجعي واختاري ${MIN_PICK - chosen.length} كمان` : `شيلي ${chosen.length - MIN_PICK} من اختياراتك`}</div>` : ''}
+
+    <div class="chips">
+      ${chosen.map(c => `
+        <div class="chip">
+          <span class="chip-dot" style="background:${c.type === 'solid' ? c.hex : 'linear-gradient(135deg,' + c.outer + ' 50%, ' + c.inner + ' 50%)'}"></span>
+          <span>${c.ar}<br><small style="font-family:'Courier New',monospace; font-weight:400; color:var(--ink-soft);">${c.type === 'solid' ? c.hex.toUpperCase() : c.outer.toUpperCase() + ' / ' + c.inner.toUpperCase()}</small></span>
+        </div>`).join('')}
+    </div>
+
+    ${enoughPicked ? `
+    <a class="whatsapp-btn" href="${waLink}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.38a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.14.82.84-3.06-.2-.31a8.21 8.21 0 0 1-1.26-4.35c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.55-3.7 8.21-8.25 8.21zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.24-.64.8-.78.97-.14.16-.29.18-.53.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.24-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.24.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42-.14-.01-.31-.01-.48-.01a.92.92 0 0 0-.67.31c-.23.24-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.57.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.11-.23-.17-.48-.29z"/></svg>
+      إرسال اختياراتي على واتساب
+    </a>` : `<button class="nav-btn primary" style="width:100%;" onclick="goToFirstColor()">ارجعي تختاري كمان</button>`}
+
+    <div class="edit-link" onclick="goToFirstColor()">عايزة تعدّلي في اختياراتك؟</div>
+  </div>`;
+}
+
+function render(){
+  buildProgress();
+  if(currentPage === 0){
+    stage.innerHTML = renderIntro();
+    document.getElementById('nameInput').addEventListener('input', e => {
+      userName = e.target.value;
+      if(e.target.value.trim() !== ""){
+        document.getElementById('nameWarn').classList.remove('show');
+      }
+    });
+  } else if(currentPage <= colors.length){
+    stage.innerHTML = renderColorPage(colors[currentPage - 1], currentPage - 1);
+  } else {
+    stage.innerHTML = renderSummary();
+  }
+  window.scrollTo(0,0);
+}
+
+function goStart(){
+  const val = document.getElementById('nameInput').value.trim();
+  if(val === ""){
+    document.getElementById('nameWarn').classList.add('show');
+    document.getElementById('nameInput').focus();
+    return;
+  }
+  userName = val;
+  currentPage = 1;
+  render();
+}
+
+function nextPage(){
+  if(currentPage < totalPages - 1){
+    currentPage++;
+    render();
+  }
+}
+function prevPage(){
+  if(currentPage > 0){
+    currentPage--;
+    render();
+  }
+}
+function goToFirstColor(){
+  currentPage = 1;
+  render();
+}
+
+function togglePick(id){
+  if(picked.includes(id)){
+    picked = picked.filter(p => p !== id);
+  } else {
+    if(picked.length >= MAX_PICK) return;
+    picked.push(id);
+  }
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
